@@ -1,0 +1,73 @@
+
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ScamShield Call</title>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource/opendyslexic@5/index.css" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:24px 16px;min-height:100vh;background:#eef2fb;color:#14213d;font:var(--s,18px)/var(--l,1.6) system-ui,sans-serif;letter-spacing:var(--t,0)}
+main{max-width:480px;margin:auto;background:#ffffffcc;padding:24px;border-radius:28px;box-shadow:0 12px 40px #1b2a5a22}
+h1{text-align:center;margin:0 0 16px;font-size:1.6em}
+p{margin:12px 0}label{display:block;font-weight:600}
+button,select{font:inherit;letter-spacing:inherit;width:100%;padding:13px;margin:6px 0;border-radius:14px;border:1px solid #c8d0e4;background:#fff;color:inherit;cursor:pointer}
+#mic{display:block;width:190px;height:190px;margin:20px auto;border-radius:50%;border:10px solid #cdd9ff;background:#2f55d4;color:#fff;font-weight:700}
+#mic.on{background:#c62f3b;border-color:#ffd0d4;animation:p 1.4s infinite}
+@keyframes p{50%{box-shadow:0 0 0 18px #c62f3b22}}
+@media(prefers-reduced-motion:reduce){#mic.on{animation:none}}
+#status:not(:empty){background:#fff0d6;padding:12px;border-radius:14px}
+#verdict{padding:18px;border-radius:18px;font-weight:700;text-align:center;font-size:1.15em;margin-top:16px}
+#log{margin:12px 0;padding:14px;border-radius:14px;background:#fff;border:1px solid #dde3f1}#log:empty{display:none}
+summary{cursor:pointer;font-weight:600;padding:8px 0}input{width:100%}
+</style></head><body><main>
+<h1>🛡️ ScamShield Call</h1>
+<label><span data-k="lang"></span><select id="lang"><option value="en-US">English</option><option value="ms-MY">Bahasa Melayu</option><option value="zh-CN">中文</option><option value="es-ES">Español</option></select></label>
+<p data-k="consent"></p>
+<button id="mic"></button><button id="demo"></button><button id="clear"></button>
+<p id="status" role="status"></p>
+<div id="verdict" role="alert"></div><ul id="why"></ul><p id="advice"></p>
+<div id="log"></div>
+<details><summary data-k="read"></summary>
+<label>Font<select id="font"><option value="system-ui">Default</option><option value="Lexend">Lexend</option><option value="OpenDyslexic">OpenDyslexic</option></select></label>
+<label>Size<input id="size" type="range" min="16" max="28" value="18"></label>
+<label>Line spacing<input id="line" type="range" min="1.4" max="2.2" step="0.1" value="1.6"></label>
+<label>Letter spacing<input id="space" type="range" min="0" max="3" step="0.5" value="0"></label>
+<label>Background<select id="bg"><option value="#ffffff">White</option><option value="#fbf3df">Cream</option><option value="#e5f0fa">Soft blue</option></select></label>
+</details></main>
+<script>
+const L={
+en:{lang:"Call language",consent:"Put the call on speaker. Tell the caller you are checking it, and follow your local recording laws. Your browser may send audio to its speech service.",mic:"🎤 Start listening",stop:"⏹ Stop",demo:"▶ Demo scam call",clear:"Clear",read:"Easy reading",v:["✅ No warning signs found (not a guarantee)","⚠️ Suspicious","🚨 Likely scam"],adv:"Hang up. Do not share codes or send money. Call the organisation using its official number.",no:"Speech recognition is not available here. Try Chrome, or use the demo.",err:"Microphone problem: ",
+demo_t:"This is the police. Your bank account is linked to money laundering. Transfer money now and tell me your OTP. Do not tell anyone.",
+p:[["police|court|customs",2,"Claims to be an authority"],["otp|tac code|verification code|password|pin number",4,"Asks for a secret code"],["transfer money|send money|safe account|gift card",4,"Asks for money"],["money laundering|arrest|warrant|frozen",2,"Threatens you"],["don't tell|do not tell|keep this secret",3,"Demands secrecy"],["install|remote access",3,"Asks you to install an app"],["prize|lottery|guaranteed return|parcel",1,"Common scam story"]]},
+ms:{lang:"Bahasa panggilan",consent:"Buka pembesar suara. Beritahu pemanggil bahawa anda sedang menyemak, dan patuhi undang-undang rakaman. Pelayar mungkin menghantar audio ke perkhidmatan pertuturannya.",mic:"🎤 Mula dengar",stop:"⏹ Berhenti",demo:"▶ Demo panggilan scam",clear:"Padam",read:"Mudah dibaca",v:["✅ Tiada tanda amaran dikesan (bukan jaminan)","⚠️ Mencurigakan","🚨 Mungkin scam"],adv:"Letak telefon. Jangan kongsi kod atau hantar wang. Hubungi NSRC di 997.",no:"Pengecaman suara tidak tersedia. Cuba Chrome atau guna demo.",err:"Masalah mikrofon: ",
+demo_t:"Ini pihak polis. Akaun anda terlibat dengan pengubahan wang haram. Pindahkan wang sekarang dan beri nombor TAC. Jangan beritahu sesiapa.",
+p:[["polis|mahkamah|kastam",2,"Mengaku pihak berkuasa"],["otp|tac|kata laluan|nombor pin",4,"Meminta kod rahsia"],["pindahkan wang|hantar wang|akaun selamat",4,"Meminta wang"],["wang haram|tangkap|waran|dibekukan",2,"Mengugut"],["jangan beritahu|rahsiakan",3,"Meminta rahsia"],["pasang aplikasi|muat turun",3,"Meminta pasang aplikasi"],["hadiah|cabutan|bungkusan|pulangan dijamin",1,"Cerita scam biasa"]]},
+zh:{lang:"通话语言",consent:"请打开免提。请告知对方您正在检测，并遵守当地录音法律。浏览器可能会将音频发送到其语音服务。",mic:"🎤 开始聆听",stop:"⏹ 停止",demo:"▶ 诈骗电话演示",clear:"清除",read:"易读设置",v:["✅ 未发现警告信号（不代表安全）","⚠️ 可疑","🚨 很可能是诈骗"],adv:"请挂断电话。不要透露验证码或汇款。请拨打该机构的官方电话核实。",no:"此处无法使用语音识别。请试用 Chrome 或演示。",err:"麦克风问题：",
+demo_t:"我是警察。你的账户涉嫌洗钱。马上转账，把验证码告诉我。不要告诉任何人。",
+p:[["警察|法院|海关",2,"自称执法机关"],["验证码|密码",4,"索要密码"],["转账|汇款|安全账户",4,"要求汇款"],["洗钱|逮捕|冻结",2,"恐吓"],["不要告诉|保密",3,"要求保密"],["安装|下载",3,"要求安装软件"],["中奖|包裹|稳赚",1,"常见诈骗话术"]]},
+es:{lang:"Idioma de la llamada",consent:"Active el altavoz. Avise de que está analizando la llamada y respete las leyes de grabación. El navegador puede enviar el audio a su servicio de voz.",mic:"🎤 Escuchar",stop:"⏹ Detener",demo:"▶ Demostración",clear:"Borrar",read:"Lectura fácil",v:["✅ No se detectaron señales (no es garantía)","⚠️ Sospechosa","🚨 Probable estafa"],adv:"Cuelgue. No comparta códigos ni envíe dinero. Llame a la entidad a su número oficial.",no:"El reconocimiento de voz no está disponible. Pruebe Chrome o la demostración.",err:"Problema con el micrófono: ",
+demo_t:"Le habla la policía. Su cuenta está vinculada a blanqueo de dinero. Transfiera el dinero ahora y dígame el código de verificación. No se lo diga a nadie.",
+p:[["policía|juzgado|aduana",2,"Dice ser una autoridad"],["código de verificación|contraseña|otp",4,"Pide un código secreto"],["transfiera|envíe dinero|cuenta segura",4,"Pide dinero"],["blanqueo|arresto|bloquead",2,"Amenaza"],["no se lo diga|en secreto",3,"Exige secreto"],["instale|acceso remoto",3,"Pide instalar una aplicación"],["premio|lotería|paquete",1,"Historia típica de estafa"]]}};
+const X={"en": ["officer|inspector|bank negara|central bank|tax office|immigration|fraud department", "six digits|6 digits|one.time (code|password)|cvv|card number|security code|read me the code", "move your (savings|money|funds)|bank in|processing fee|crypto|bitcoin|pay a fine|account i give you", "suspended|blocked|legal action|drug trafficking|go to jail|within 24 hours", "stay on the line|do not hang up|don't hang up|confidential", "download|apk|anydesk|teamviewer|click the link|share your screen", "you have won|investment|double your money|accident|new number|job offer|part.time job|loan approval|refund"], "ms": ["pegawai|inspektor|bank negara|lhdn|imigresen|sprm", "enam digit|6 digit|cvv|nombor kad|kod keselamatan", "bank in|pindahkan duit|yuran proses|kripto|bayar denda", "digantung|disekat|tindakan undang-undang|dadah|dalam 24 jam", "jangan letak telefon|sulit", "apk|anydesk|teamviewer|klik pautan|kongsi skrin", "menang|pelaburan|gandakan wang|kemalangan|nombor baru|kerja sambilan|pinjaman diluluskan"], "zh": ["警官|公安|检察院|税务局|移民局|国家银行", "六位数|卡号|安全码|校验码", "打钱|手续费|比特币|虚拟货币|缴纳罚款", "停用|法律行动|贩毒|坐牢|24小时内", "不要挂|不要挂断|机密", "链接|屏幕共享|远程控制", "恭喜你|投资|翻倍|车祸|新号码|兼职|刷单|贷款|退款"], "es": ["agente|inspector|hacienda|banco central|inmigración", "seis dígitos|número de tarjeta|cvv|código de seguridad", "mueva (su dinero|sus ahorros)|transferencia|comisión|bitcoin|pague una multa", "suspendida|acción legal|narcotráfico|cárcel|en 24 horas", "no cuelgue|confidencial", "descargue|anydesk|teamviewer|haga clic en el enlace|comparta su pantalla", "ha ganado|inversión|duplicar su dinero|accidente|número nuevo|oferta de trabajo|préstamo|reembolso"]};
+for(const k in X)X[k].forEach((w,i)=>L[k].p[i][0]+='|'+w);
+const SAFE=/(never|do not|don't) (share|give|tell anyone) (your |the )?(otp|tac|password|pin)[^.!?]*|jangan (kongsi|beri) (otp|tac|kata laluan|nombor pin)[^.!?]*|(不要|切勿)(透露|分享)(验证码|密码)|(nunca|no) (comparta|dé) (su |el )?(contraseña|código)[^.!?]*/giu;
+const $=id=>document.getElementById(id);let text="",rec=null,high=false;
+const T=()=>L[$("lang").value.slice(0,2)];
+function check(s){s=s.replace(SAFE,' ');const hits=T().p.filter(([r])=>new RegExp($("lang").value.startsWith("zh")?r:"(?<![\\p{L}])(?:"+r+")","iu").test(s));const score=hits.reduce((a,h)=>a+h[1],0);return{hits,level:score>=6?2:score>=2?1:0}}
+function render(){const t=T(),r=check(text);$("log").textContent=text;$("verdict").hidden=$("advice").hidden=!text;
+$("verdict").textContent=t.v[r.level];$("verdict").style.background=["#d9f2dd","#ffe9a8","#ffc2bd"][r.level];
+$("why").replaceChildren(...r.hits.map(h=>Object.assign(document.createElement("li"),{textContent:h[2]})));$("advice").textContent=r.level?t.adv:"";
+if(r.level==2&&!high&&navigator.vibrate)navigator.vibrate([300,100,300]);high=r.level==2}
+function ui(){const t=T();document.documentElement.lang=$("lang").value;document.querySelectorAll("[data-k]").forEach(e=>e.textContent=t[e.dataset.k]);$("mic").textContent=rec?t.stop:t.mic;$("mic").className=rec?"on":"";$("demo").textContent=t.demo;$("clear").textContent=t.clear;render()}
+function stop(){const r=rec;rec=null;if(r)r.stop();ui()}
+$("mic").onclick=()=>{if(rec)return stop();const S=window.SpeechRecognition||window.webkitSpeechRecognition;if(!S)return $("status").textContent=T().no;
+text="";$("status").textContent="";const r=new S();r.lang=$("lang").value;r.continuous=r.interimResults=true;let base="";
+r.onresult=e=>{if(rec!==r)return;text=base+[...e.results].map(x=>x[0].transcript).join(" ");render()};
+r.onerror=e=>{if(e.error!=="no-speech"){$("status").textContent=T().err+e.error+(location.protocol==="https:"?"":" (open this page from an https:// link in Chrome)");stop()}};
+r.onend=()=>{if(rec===r){base=text+" ";try{r.start()}catch(e){stop()}}};
+rec=r;try{r.start()}catch(e){rec=null;$("status").textContent=T().no}ui()};
+$("demo").onclick=()=>{stop();text=T().demo_t;render()};
+$("clear").onclick=()=>{stop();text="";$("status").textContent="";render()};
+$("lang").onchange=()=>{stop();text="";ui()};
+for(const [id,f] of Object.entries({font:v=>document.body.style.fontFamily=v+",system-ui,sans-serif",size:v=>document.body.style.setProperty("--s",v+"px"),line:v=>document.body.style.setProperty("--l",v),space:v=>document.body.style.setProperty("--t",v+"px"),bg:v=>document.body.style.background=v}))$(id).oninput=e=>f(e.target.value);
+ui();
+</script></body></html>
